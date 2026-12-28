@@ -35,7 +35,6 @@ func listUserLinksHandler(w http.ResponseWriter, r *http.Request) error {
 	}
 
 	resp := make([]UserLinkResp, 0, len(links))
-	// NOTE: Pointer semantic loop in order to avoid copying links' underlying array having place after range keyword, do not mutate links inside the loop as it's not safe.
 	for i := range links {
 		resp = append(resp, convertUserLinkForResponse(links[i]))
 	}
