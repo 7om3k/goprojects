@@ -1,0 +1,38 @@
+# Author github.com/7om3k
+
+services:
+  webapp:
+    depends_on:
+      - postgres
+    build:
+      context: ../../..
+      dockerfile: ./build/link-share/dev/webapp/Dockerfile
+      tags:
+        - link-share/web-app-image
+    container_name: link-share-web-app
+    networks:
+      - link-share-net
+    ports:
+      - "8080:8080"
+    environment:
+      DB_PASSWORD: ${LINK_SHARE_POSTGRES_PASSWORD:?database password not set}
+  postgres:
+    image: postgres:19.0
+    container_name: link-share-postgres
+    networks:
+      - link-share-net
+    ports:
+      # NOTE: Opened ports are just for easier debug on development environment, keeping them open in production environment is a security risk.
+      - "5432:5432"
+    environment:
+      POSTGRES_PASSWORD: ${LINK_SHARE_POSTGRES_PASSWORD:?database password not set}
+    volumes:
+      - ./postgres/initdb:/docker-entrypoint-initdb.d
+      - user-links-postgres-volume:/var/lib/postgresql
+
+volumes:
+  user-links-postgres-volume:
+
+networks:
+  link-share-net:
+    driver: bridge
